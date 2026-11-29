@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iostream>
+#include <new>
 #include "config.h"
 #include "level.h"
 #include "logger.h"
@@ -9,6 +10,34 @@
 #include "viewer_iface.h"
 
 using namespace std;
+
+// Releases every table allocated at startup. Safe to call with partial or
+// fully null sets, because delete[] accepts a null pointer.
+static void freeMapStorage(char (*roomId)[cfg::kIdLen], char (*roomName)[cfg::kNameLen],
+                           int* roomFloor, int* roomSlot, int* roomGridRow, int* roomGridCol,
+                           int* linkA, int* linkB, LinkType* linkType,
+                           char (*itemCode)[cfg::kItemIdLen], char* itemSymbol,
+                           char (*itemName)[cfg::kNameLen], int* itemRoom,
+                           ItemClass* itemClass, ItemId* itemAs, int* itemValue,
+                           int (*grid)[cfg::kRoomsPerFloor]) {
+    delete[] roomId;
+    delete[] roomName;
+    delete[] roomFloor;
+    delete[] roomSlot;
+    delete[] roomGridRow;
+    delete[] roomGridCol;
+    delete[] linkA;
+    delete[] linkB;
+    delete[] linkType;
+    delete[] itemCode;
+    delete[] itemSymbol;
+    delete[] itemName;
+    delete[] itemRoom;
+    delete[] itemClass;
+    delete[] itemAs;
+    delete[] itemValue;
+    delete[] grid;
+}
 
 int main(int argc, char** argv) {
     const char* scriptPath = nullptr;
@@ -34,30 +63,45 @@ int main(int argc, char** argv) {
     cout << "and if either one reaches 0 the night is over. Maximum score: "
          << cfg::kMaxScore << " points.\n";
 
-    // The building map, stored as parallel arrays.
-    char roomId[cfg::kMaxRooms][cfg::kIdLen];
-    char roomName[cfg::kMaxRooms][cfg::kNameLen];
-    int roomFloor[cfg::kMaxRooms];
-    int roomSlot[cfg::kMaxRooms];
-    int roomGridRow[cfg::kMaxRooms];
-    int roomGridCol[cfg::kMaxRooms];
+    // The building map, stored as parallel arrays allocated once from the
+    // capacities in config.h. Every table is released before main() returns.
+    char (*roomId)[cfg::kIdLen] = new (std::nothrow) char[cfg::kMaxRooms][cfg::kIdLen];
+    char (*roomName)[cfg::kNameLen] = new (std::nothrow) char[cfg::kMaxRooms][cfg::kNameLen];
+    int* roomFloor = new (std::nothrow) int[cfg::kMaxRooms];
+    int* roomSlot = new (std::nothrow) int[cfg::kMaxRooms];
+    int* roomGridRow = new (std::nothrow) int[cfg::kMaxRooms];
+    int* roomGridCol = new (std::nothrow) int[cfg::kMaxRooms];
     int roomCount = 0;
 
-    int linkA[cfg::kMaxLinks];
-    int linkB[cfg::kMaxLinks];
-    LinkType linkType[cfg::kMaxLinks];
+    int* linkA = new (std::nothrow) int[cfg::kMaxLinks];
+    int* linkB = new (std::nothrow) int[cfg::kMaxLinks];
+    LinkType* linkType = new (std::nothrow) LinkType[cfg::kMaxLinks];
     int linkCount = 0;
 
-    char itemCode[cfg::kMaxItems][cfg::kItemIdLen];
-    char itemSymbol[cfg::kMaxItems];
-    char itemName[cfg::kMaxItems][cfg::kNameLen];
-    int itemRoom[cfg::kMaxItems];
-    ItemClass itemClass[cfg::kMaxItems];
-    ItemId itemAs[cfg::kMaxItems];
-    int itemValue[cfg::kMaxItems];
+    char (*itemCode)[cfg::kItemIdLen] = new (std::nothrow) char[cfg::kMaxItems][cfg::kItemIdLen];
+    char* itemSymbol = new (std::nothrow) char[cfg::kMaxItems];
+    char (*itemName)[cfg::kNameLen] = new (std::nothrow) char[cfg::kMaxItems][cfg::kNameLen];
+    int* itemRoom = new (std::nothrow) int[cfg::kMaxItems];
+    ItemClass* itemClass = new (std::nothrow) ItemClass[cfg::kMaxItems];
+    ItemId* itemAs = new (std::nothrow) ItemId[cfg::kMaxItems];
+    int* itemValue = new (std::nothrow) int[cfg::kMaxItems];
     int itemCount = 0;
 
-    int grid[cfg::kFloors][cfg::kRoomsPerFloor];
+    int (*grid)[cfg::kRoomsPerFloor] =
+        new (std::nothrow) int[cfg::kFloors][cfg::kRoomsPerFloor];
+
+    if (roomId == nullptr || roomName == nullptr || roomFloor == nullptr ||
+        roomSlot == nullptr || roomGridRow == nullptr || roomGridCol == nullptr ||
+        linkA == nullptr || linkB == nullptr || linkType == nullptr ||
+        itemCode == nullptr || itemSymbol == nullptr || itemName == nullptr ||
+        itemRoom == nullptr || itemClass == nullptr || itemAs == nullptr ||
+        itemValue == nullptr || grid == nullptr) {
+        cerr << "Fatal: not enough memory to load the building.\n";
+        freeMapStorage(roomId, roomName, roomFloor, roomSlot, roomGridRow, roomGridCol,
+                       linkA, linkB, linkType, itemCode, itemSymbol, itemName, itemRoom,
+                       itemClass, itemAs, itemValue, grid);
+        return 2;
+    }
 
     char error[256];
     if (!loadBuildingMap(cfg::kPathBuilding, roomId, roomName, roomFloor, roomSlot,
@@ -65,6 +109,9 @@ int main(int argc, char** argv) {
                          &linkCount, itemCode, itemSymbol, itemName, itemRoom, itemClass,
                          itemAs, itemValue, &itemCount, grid, error, (int)sizeof(error))) {
         cerr << "Fatal: " << error << "\n";
+        freeMapStorage(roomId, roomName, roomFloor, roomSlot, roomGridRow, roomGridCol,
+                       linkA, linkB, linkType, itemCode, itemSymbol, itemName, itemRoom,
+                       itemClass, itemAs, itemValue, grid);
         return 2;
     }
 
@@ -113,6 +160,9 @@ int main(int argc, char** argv) {
         input = fopen(scriptPath, "r");
         if (input == nullptr) {
             cerr << "Fatal: cannot open script " << scriptPath << "\n";
+            freeMapStorage(roomId, roomName, roomFloor, roomSlot, roomGridRow, roomGridCol,
+                           linkA, linkB, linkType, itemCode, itemSymbol, itemName, itemRoom,
+                           itemClass, itemAs, itemValue, grid);
             return 2;
         }
         echoCommands = true;
@@ -130,5 +180,8 @@ int main(int argc, char** argv) {
     if (input != stdin) {
         fclose(input);
     }
+    freeMapStorage(roomId, roomName, roomFloor, roomSlot, roomGridRow, roomGridCol,
+                   linkA, linkB, linkType, itemCode, itemSymbol, itemName, itemRoom,
+                   itemClass, itemAs, itemValue, grid);
     return exitCode;
 }

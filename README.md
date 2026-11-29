@@ -154,7 +154,8 @@ exit `logger` writes the summary.
   (key -> door, clues -> cabinet, fuse+pass -> lift 2, objectives -> boarding).
 * **CLO-2**: modular free functions, 1D/2D arrays (`roomId[]`, `linkA[]`,
   `itemTaken[]`), `char` buffers, pointers passed explicitly, no classes and
-  no structs.
+  no structs. The map tables are allocated once with `new[]` at startup and
+  released with `delete[]` before exit; every write is bounds checked.
 * **CLO-3**: deterministic output, stable savegame/summary, state restored
   across sessions with `--load`.
 
