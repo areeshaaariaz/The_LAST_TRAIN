@@ -1,6 +1,6 @@
 # The Last Train
 
-A deterministic console rescue game in C++17. You have five floors, twenty
+You have five floors, twenty
 rooms, one injured passenger, one stranded cat, and a train that will not leave
 without you.
 
