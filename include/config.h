@@ -1,10 +1,10 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-// Game constants and rules configuration
+// game constants and rules 
 namespace cfg {
 
-// Building dimensions
+// for building dimensions
 const int kFloors = 5;
 const int kRoomsPerFloor = 4;
 const int kMaxRooms = kFloors * kRoomsPerFloor;   // 20 rooms total
@@ -16,13 +16,13 @@ const int kIdLen = 16;
 const int kNameLen = 40;
 const int kItemIdLen = 24;
 
-// Starting player resources (Time is 100 so full 520-pt run is solvable)
+// initial player resources time is 100 so full 520-pt run is solvable
 const int kResourceCap = 100;
 const int kStartEnergy = 100;
 const int kStartTime = 100;
 const int kStartEmergencyTrips = 3;
 
-// Movement and action costs
+// action costs
 const int kDoorEnergyCost = 2;
 const int kDoorTimeCost = 1;
 const int kStairEnergyCost = 2;
@@ -38,13 +38,13 @@ const int kPickupTimeCost = 1;
 const int kUseEnergyCost = 1;
 const int kUseTimeCost = 1;
 
-// Item restore values and keypad code
+// item restore values and keypad code
 const int kEnergyPackGain = 25;
 const int kToolkitGain = 15;
 const int kObservationTokenGain = 15;
 const int kCabinetCode = 427;
 
-// Scoring values (520 max)
+// scoring values (520 max)
 const int kScoreMasterKey = 10;
 const int kScoreClue = 10;
 const int kScoreCabinet = 30;
