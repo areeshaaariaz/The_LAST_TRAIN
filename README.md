@@ -59,12 +59,14 @@ Expected signature on a correct build:
 * `data/test_lose.txt`: exit 1, DEFEAT, energy 0, time 32, turn 34, score 0/520
 * `data/test_compare.txt`: exit 2, INCOMPLETE, energy 77, time 86, turn 12, score 20/520
 
-To compare, exchange three things: the console transcript, `out/game_summary.txt`,
-and the process exit code (`echo $?` on bash, `echo %errorlevel%` on cmd). Any
-difference in one of those numbers above points at the rule that diverges.
+To check if two builds work the same way, compare three things:
+* What gets printed in the terminal
+* The generated `out/game_summary.txt` file
+* The exit code when the program closes (run `echo $?` on Mac/Linux or `echo %errorlevel%` on Windows)
 
-If you built with the winlibs GCC 16 download, add `-static` to the build line;
-otherwise the exe may load an older `libstdc++-6.dll` from `PATH` and crash.
+If any of those numbers don't match, it shows which game rule is working differently.
+
+*(Note: If you compiled using winlibs GCC 16 on Windows, add `-static` to the `g++` build command so the program doesn't crash from loading the wrong DLL file.)*
 
 ## Commands
 
@@ -148,14 +150,9 @@ Data flow: `main_core` owns the map arrays and the state variables, then
 through `physics`, `logger` records the action, `viewer` renders the HUD. On
 exit `logger` writes the summary.
 
-## CLO mapping
+## Authors
 
-* **CLO-1**: branching command dispatch, adjacency checks, prerequisite ladders
-  (key -> door, clues -> cabinet, fuse+pass -> lift 2, objectives -> boarding).
-* **CLO-2**: modular free functions, 1D/2D arrays (`roomId[]`, `linkA[]`,
-  `itemTaken[]`), `char` buffers, pointers passed explicitly, no classes and
-  no structs. The map tables are allocated once with `new[]` at startup and
-  released with `delete[]` before exit; every write is bounds checked.
-* **CLO-3**: deterministic output, stable savegame/summary, state restored
-  across sessions with `--load`.
+* **Areesha Riaz** (`i260056`)
+* **Hafsa Kamran** (`i262127`)
+
 
