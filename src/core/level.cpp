@@ -47,11 +47,11 @@ static const ItemId kItemTokenIds[] = {
     IT_OBSERVATION_TOKEN,
 };
 
-static const int kItemTokenCount = (int)(sizeof(kItemTokens) / sizeof(kItemTokens[0]));
+static const int kItemTokenCount = (int)(sizeof(kItemTokens) / sizeof(kItemTokens[0])); // byte size of array / byte size of first element = number of elements in array
 
-static void setError(char* error, int cap, const char* text) {
-    util::copyText(error, cap, text);
-}
+static void setError(char* error, int cap, const char* text) {  
+    util::copyText(error, cap, text);    // error message, capacity of error buffer, text to copy into error buffer
+} // safely copies a loading error message into main()'s error buffer without overflowing.
 
 // Reads the next valid data line, skipping empty lines and '#' comments
 static bool nextDataLine(FILE* file, char* buffer, int cap) {
