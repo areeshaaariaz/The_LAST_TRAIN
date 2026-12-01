@@ -1,7 +1,9 @@
 #include "util.h"
+// the functions defined here are accessed in all other cpp files via util.h
 #include <cctype>
 #include <cstring>
 using namespace std;
+// static functions cannot be used as helpers 
 static bool isSpaceChar(char c) {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 }
@@ -12,9 +14,8 @@ static char toLowerChar(char c) {
     return c;
 }
 
-int util::trimInPlace(char* text) {
+int util::trimInPlace(char* text) {      // gets rid of spaces before or after words  
     if (text == nullptr) return 0;
-
     int len = (int)strlen(text);
     int start = 0;
     while (start < len && isSpaceChar(text[start])) {
@@ -30,7 +31,7 @@ int util::trimInPlace(char* text) {
     for (int i = start; i < end; i++) {
         text[out++] = text[i];
     }
-    text[out] = '\0';
+    text[out] = '\0';  // adds a \0 at the end of each word
     return out;
 }
 
@@ -41,7 +42,7 @@ void util::toUpperInPlace(char* text) {
     }
 }
 
-int util::splitTokens(char* text, char* tokens[], int maxTokens) {
+int util::splitTokens(char* text, char* tokens[], int maxTokens) {  // splits words into separate pointers to be stored in array
     if (text == nullptr || tokens == nullptr || maxTokens <= 0) return 0;
 
     int count = 0;
@@ -67,7 +68,7 @@ int util::splitTokens(char* text, char* tokens[], int maxTokens) {
 
 bool util::parseIntStrict(const char* text, int* value) {
     if (text == nullptr || value == nullptr || text[0] == '\0') return false;
-
+    // converts strictly number values to int
     int i = 0;
     int sign = 1;
     if (text[i] == '-' || text[i] == '+') {
@@ -80,7 +81,7 @@ bool util::parseIntStrict(const char* text, int* value) {
     for (; text[i] != '\0'; i++) {
         if (text[i] < '0' || text[i] > '9') return false;
         result = result * 10 + (text[i] - '0');
-        if (result > 1000000L) return false;
+        if (result > 1000000L) return false; // prevents overflow so input cannot be over 1mil
     }
 
     *value = (int)(result * sign);
@@ -88,8 +89,8 @@ bool util::parseIntStrict(const char* text, int* value) {
 }
 
 void util::copyText(char* dest, int cap, const char* src) {
-    if (dest == nullptr || cap <= 0) return;
-    if (src == nullptr) {
+    if (dest == nullptr || cap <= 0) return; 
+    if (src == nullptr) { 
         dest[0] = '\0';
         return;
     }
@@ -102,22 +103,22 @@ void util::copyText(char* dest, int cap, const char* src) {
 }
 
 bool util::startsWith(const char* text, const char* prefix) {
-    if (text == nullptr || prefix == nullptr) return false;
+    if (text == nullptr || prefix == nullptr) return false;   
     return strncmp(text, prefix, strlen(prefix)) == 0;
-}
+} // returns true if text begins with prefix while reading data file
 
 bool util::equalsIgnoreCase(const char* a, const char* b) {
     if (a == nullptr || b == nullptr) return false;
     while (*a != '\0' && *b != '\0') {
-        if (toLowerChar(*a) != toLowerChar(*b)) {
+        if (toLowerChar(*a) != toLowerChar(*b)) {  // ignores case sensitivity 
             return false;
-        }
+        } 
         a++;
         b++;
-    }
+    } // compares two strings ignoring if upper case or lower
     return *a == '\0' && *b == '\0';
 }
-
+// each of the below 3 prevent overflowing
 void util::appendStr(char* dest, int cap, const char* src) {
     if (dest == nullptr || src == nullptr || cap <= 0) return;
     int len = (int)strlen(dest);

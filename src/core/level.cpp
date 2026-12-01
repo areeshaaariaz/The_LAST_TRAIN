@@ -80,7 +80,7 @@ static int splitFields(char* text, char separator, char* fields[], int maxFields
     return count;
 }
 
-static bool parseRoomId(const char* text, int* floorIdx, int* roomIdx) {
+static bool parseRoomId(const char* text, int* floorIdx, int* roomIdx) { // reads letter+number floor/room pattern
     if (text == nullptr) return false;
     if (text[0] != 'F' || text[1] < '1' || text[1] > '5') return false;
     int floor = text[1] - '0';
@@ -93,7 +93,7 @@ static bool parseRoomId(const char* text, int* floorIdx, int* roomIdx) {
     *roomIdx = room - 1;
     return true;
 }
-
+// turns words into enum values that the code uses bcz error otherwise
 static bool parseLinkType(const char* text, LinkType* out) {
     if (util::equalsIgnoreCase(text, "DOOR")) *out = LINK_DOOR;
     else if (util::equalsIgnoreCase(text, "WINDOW")) *out = LINK_WINDOW;

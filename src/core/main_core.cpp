@@ -39,12 +39,12 @@ static void freeMapStorage(char (*roomId)[cfg::kIdLen], char (*roomName)[cfg::kN
     delete[] grid;
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) {  // argc command line arguments, argv array of strings
     const char* scriptPath = nullptr;
     bool loadSave = false;
 
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--load") == 0) {
+        if (strcmp(argv[i], "--load") == 0) {   // strcmp compares two strings and returns 0 if they are equal
             loadSave = true;
         } else if (argv[i][0] == '-') {
             cerr << "Unknown option: " << argv[i] << "\n";
