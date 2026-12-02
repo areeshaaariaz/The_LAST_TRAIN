@@ -5,21 +5,21 @@
 
 using namespace std;
 
-void formatClueCode(bool clueFour, bool clueTwo, bool clueSeven, char* out, int cap) {
+void formatClueCode(bool clueFour, bool clueTwo, bool clueSeven, char* out, int cap) { // formates the code string for clues 4, 2, 7. Example: "4 _ 7"
     if (out == nullptr || cap <= 0) return;
     out[0] = '\0';
-    util::appendChar(out, cap, clueFour ? '4' : '_');
+    util::appendChar(out, cap, clueFour ? '4' : '_'); // appends char at the end of string, respecting capacity
     util::appendChar(out, cap, ' ');
     util::appendChar(out, cap, clueTwo ? '2' : '_');
     util::appendChar(out, cap, ' ');
     util::appendChar(out, cap, clueSeven ? '7' : '_');
 }
 
-static void setMessage(char* out, int cap, const char* text) {
+static void setMessage(char* out, int cap, const char* text) { //sets the message to be displayed to the player, respecting capacity
     util::copyText(out, cap, text);
 }
 
-static void appendCostTag(char* out, int cap, int costEnergy, int costTime) {
+static void appendCostTag(char* out, int cap, int costEnergy, int costTime) { // appends the cost tag to the message, respecting capacity
     util::appendStr(out, cap, "  (cost: ");
     util::appendInt(out, cap, costEnergy);
     util::appendStr(out, cap, " energy, ");
@@ -27,63 +27,63 @@ static void appendCostTag(char* out, int cap, int costEnergy, int costTime) {
     util::appendStr(out, cap, " time)");
 }
 
-static int roomOfItem(const ItemId itemAs[], const int itemRoom[], int itemCount, ItemId id) {
+static int roomOfItem(const ItemId itemAs[], const int itemRoom[], int itemCount, ItemId id) { // returns the room index of the item with the given id, or -1 if not found
     int index = findItemById(itemAs, itemCount, id);
     return (index >= 0) ? itemRoom[index] : -1;
 }
 
-static bool useFuse(int* energy, int* time, int* score, int* room, int* turn,
+static bool useFuse(int* energy, int* time, int* score, int* room, int* turn, // attempts to use the fuse in the control panel, returns true if successful
                     const bool itemTaken[], bool* fuseInstalled, bool* over, bool* victory,
                     const char roomId[][cfg::kIdLen],
                     const ItemId itemAs[], const int itemRoom[], int itemCount,
                     char* out, int cap) {
-    if (*fuseInstalled) {
+    if (*fuseInstalled) { // checks if the fuse is already installed
         setMessage(out, cap, "The Fuse is already sitting in the Control Panel.");
         return false;
     }
-    if (!hasItem(itemTaken, IT_FUSE)) {
+    if (!hasItem(itemTaken, IT_FUSE)) { // checks if the player has the fuse
         setMessage(out, cap, "You do not have the Fuse with you.");
         return false;
     }
-    int panelRoom = roomOfItem(itemAs, itemRoom, itemCount, IT_PANEL);
+    int panelRoom = roomOfItem(itemAs, itemRoom, itemCount, IT_PANEL); // finds the room index of the control panel
     if (*room != panelRoom) {
         setMessage(out, cap, "The Control Panel is in ");
-        util::appendStr(out, cap, roomId[panelRoom]);
-        util::appendStr(out, cap, ". Walk there before using the Fuse.");
+        util::appendStr(out, cap, roomId[panelRoom]); // appends the room id of the control panel to the message
+        util::appendStr(out, cap, ". Walk there before using the Fuse."); // instructs the player to go to the control panel room
         return false;
     }
     int costEnergy = 0;
     int costTime = 0;
-    costUse(&costEnergy, &costTime);
-    applyCost(energy, time, costEnergy, costTime);
-    (*turn)++;
-    *fuseInstalled = true;
-    *score += cfg::kScoreFuse;
+    costUse(&costEnergy, &costTime); // calculates the energy and time cost of using the fuse
+    applyCost(energy, time, costEnergy, costTime); // applies the cost to the player's energy and time
+    (*turn)++; 
+    *fuseInstalled = true; 
+    *score += cfg::kScoreFuse; // adds the score for installing the fuse
 
-    setMessage(out, cap, "You fit the Fuse into the Control Panel. +");
-    util::appendInt(out, cap, cfg::kScoreFuse);
-    util::appendStr(out, cap, " points. Lift 2 still needs the Lift Pass.");
-    appendCostTag(out, cap, costEnergy, costTime);
-    resolveDefeat(energy, time, over, victory);
+    setMessage(out, cap, "You fit the Fuse into the Control Panel. +"); 
+    util::appendInt(out, cap, cfg::kScoreFuse); // appends the score for installing the fuse to the message
+    util::appendStr(out, cap, " points. Lift 2 still needs the Lift Pass."); // informs the player that lift 2 still needs the lift pass
+    appendCostTag(out, cap, costEnergy, costTime); 
+    resolveDefeat(energy, time, over, victory);  // checks if the player has run out of energy or time, and sets the game over state if so
     return true;
 }
 
-static bool useMedkit(int* energy, int* time, int* score, int* room, int* turn,
+static bool useMedkit(int* energy, int* time, int* score, int* room, int* turn,         
                       const bool itemTaken[], bool* passengerRescued, bool* over, bool* victory,
                       const char roomId[][cfg::kIdLen],
                       const ItemId itemAs[], const int itemRoom[], int itemCount,
                       char* out, int cap) {
-    if (*passengerRescued) {
+    if (*passengerRescued) { 
         setMessage(out, cap, "The passenger has already been treated and rescued.");
         return false;
     }
-    if (!hasItem(itemTaken, IT_MEDKIT)) {
+    if (!hasItem(itemTaken, IT_MEDKIT)) { 
         setMessage(out, cap, "You need the Medical Kit (%) to treat the passenger.");
         return false;
     }
-    int passengerRoom = roomOfItem(itemAs, itemRoom, itemCount, IT_PASSENGER);
-    if (*room != passengerRoom) {
-        setMessage(out, cap, "The injured passenger is in ");
+    int passengerRoom = roomOfItem(itemAs, itemRoom, itemCount, IT_PASSENGER); // finds the room index of the injured passenger
+    if (*room != passengerRoom) { 
+        setMessage(out, cap, "The injured passenger is in "); 
         util::appendStr(out, cap, roomId[passengerRoom]);
         util::appendStr(out, cap, ".");
         return false;
@@ -91,10 +91,10 @@ static bool useMedkit(int* energy, int* time, int* score, int* room, int* turn,
     int costEnergy = 0;
     int costTime = 0;
     costUse(&costEnergy, &costTime);
-    applyCost(energy, time, costEnergy, costTime);
+    applyCost(energy, time, costEnergy, costTime); 
     (*turn)++;
     *passengerRescued = true;
-    *score += cfg::kScorePassenger;
+    *score += cfg::kScorePassenger; 
 
     setMessage(out, cap, "You treat the passenger's wounds - they can walk now. +");
     util::appendInt(out, cap, cfg::kScorePassenger);
@@ -104,7 +104,7 @@ static bool useMedkit(int* energy, int* time, int* score, int* room, int* turn,
     return true;
 }
 
-static bool useCatCarrier(int* energy, int* time, int* score, int* room, int* turn,
+static bool useCatCarrier(int* energy, int* time, int* score, int* room, int* turn, // attempts to put the cat into the carrier returns true if successful
                           const bool itemTaken[], bool* catSecured, bool* over, bool* victory,
                           const char roomId[][cfg::kIdLen],
                           const ItemId itemAs[], const int itemRoom[], int itemCount,
@@ -140,7 +140,7 @@ static bool useCatCarrier(int* energy, int* time, int* score, int* room, int* tu
     return true;
 }
 
-static bool unlockCabinet(int* energy, int* time, int* score, int* room, int* turn,
+static bool unlockCabinet(int* energy, int* time, int* score, int* room, int* turn, // attempts to unlock the security cabinet with the given code returns true if successful
                           bool clueFour, bool clueTwo, bool clueSeven,
                           bool* cabinetUnlocked, bool* over, bool* victory,
                           const char roomId[][cfg::kIdLen],
