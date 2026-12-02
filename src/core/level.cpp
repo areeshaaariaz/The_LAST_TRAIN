@@ -119,6 +119,7 @@ static bool parseItemClass(const char* text, ItemClass* out) {
     return true;
 }
 // verifies a line starts with the expected keyword, skips spaces, and converts the text after it into an integer.
+static bool parseIntAfter(const char* line, const char* keyword, int* value) {
     size_t len = strlen(keyword);  // counts letters 
     if (strncmp(line, keyword, len) != 0) return false;    // string n compare looks only at the characters equal to the length of the keyword, returns 0 if they are equal
 
